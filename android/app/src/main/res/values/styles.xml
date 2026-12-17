@@ -1,0 +1,11 @@
+<resources>
+ <string name="summary">Tap any of five faces to save today’s mood.</string>
+ <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">#F7F8F3</item>
+    <item name="android:statusBarColor">#F7F8F3</item>
+    <item name="android:navigationBarColor">#273B31</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:fontFamily">sans-serif</item>
+    <item name="android:colorAccent">#465B39</item>
+ </style>
+</resources>

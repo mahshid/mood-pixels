@@ -52,8 +52,8 @@ export default function WidgetSetup() {
 			</header>
 			<h1>Save from your Home Screen</h1>
 			<p className="intro">
-				Tap a face to save today’s mood and its usual energy level. If you’ve
-				already checked in, your entry stays as it is.
+				Tap a face to save today’s mood. Tap another to change it, even if you
+				checked in on the website. Your energy and nudge stay the same.
 			</p>
 			<section className={styles.install} aria-label="Download the widget">
 				<div className={styles.downloads}>
@@ -106,9 +106,10 @@ export default function WidgetSetup() {
 					</ol>
 				</details>
 				<p className={styles.note}>
-					A green check marks the mood saved from this widget today. It’s
-					visible on your Home Screen. Changes made on the website won’t update
-					the check.
+					Already connected? Choose <strong>Enable mood changes</strong> below
+					if needed. A green check marks the last mood saved from this widget
+					today. It’s visible on your Home Screen. Changes made on the website
+					won’t update the check.
 				</p>
 			</section>
 			{isPending ? (

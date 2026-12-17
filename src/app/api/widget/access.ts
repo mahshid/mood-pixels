@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash, randomBytes } from 'node:crypto';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, like, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { verification } from '@/db/schema';
 
@@ -31,20 +31,36 @@ function fingerprint(kind: 'pair' | 'save', secret: string) {
 	);
 }
 
+// A missing suffix preserves the original create-only grant. The authenticated
+// browser chooses the time zone so the widget cannot choose another day to edit.
+export function editZone(identifier: string) {
+	return identifier.split('|')[1] ?? '';
+}
+
+export function withEditZone(identifier: string, zone: string) {
+	const digest = identifier.split('|')[0];
+	return zone ? digest + '|' + zone : digest;
+}
+
 export function presented(request: Request, kind: 'pair' | 'save') {
 	const secret = /^Bearer ([A-Za-z0-9_-]+)$/.exec(
 		request.headers.get('authorization') ?? ''
 	)?.[1];
 	if (secret?.length !== (kind === 'pair' ? 24 : 43)) return null;
+	const digest = fingerprint(kind, secret);
 	return and(
-		eq(verification.identifier, fingerprint(kind, secret)),
+		or(
+			eq(verification.identifier, digest),
+			like(verification.identifier, digest + '|%')
+		),
 		eq(verification.id, sql`${prefix[kind]} || ${verification.value}`),
 		gt(verification.expiresAt, new Date())
 	);
 }
 
-export async function issueCode(userId: string) {
-	const { secret, identifier, expiresAt } = credential('pair');
+export async function issueCode(userId: string, zone: string) {
+	const { secret, identifier: digest, expiresAt } = credential('pair');
+	const identifier = withEditZone(digest, zone);
 	await db
 		.insert(verification)
 		.values({

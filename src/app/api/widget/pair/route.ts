@@ -1,21 +1,29 @@
 import { db } from '@/db';
 import { verification } from '@/db/schema';
-import { credential, presented, reply, widgetId } from '../access';
+import {
+	credential,
+	editZone,
+	presented,
+	reply,
+	widgetId,
+	withEditZone,
+} from '../access';
 
 export async function POST(request: Request) {
 	const match = presented(request, 'pair');
 	const invalid = () => reply({ error: 'Invalid or expired code' }, 401);
 	if (!match) return invalid();
-	const { secret, identifier, expiresAt } = credential('save');
+	const { secret, identifier: digest, expiresAt } = credential('save');
 	try {
 		// Consume the code and swap credentials together. A failed exchange
 		// rolls back both operations and keeps the existing connection valid.
 		const paired = await db.transaction(async (tx) => {
-			const [pending] = await tx
-				.delete(verification)
-				.where(match)
-				.returning({ userId: verification.value });
+			const [pending] = await tx.delete(verification).where(match).returning({
+				userId: verification.value,
+				grant: verification.identifier,
+			});
 			if (!pending) return false;
+			const identifier = withEditZone(digest, editZone(pending.grant));
 			await tx
 				.insert(verification)
 				.values({
