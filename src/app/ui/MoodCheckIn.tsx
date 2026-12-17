@@ -10,6 +10,13 @@ import {
 	writeCheckInDraft,
 } from '../lib/check-in-draft';
 
+// The widget sends only a mood in the fragment. Never turn a link into a save.
+function readWidgetMood() {
+	if (typeof window === 'undefined') return null;
+	const name = /^#pixel=([A-Za-z]+)$/.exec(window.location.hash)?.[1];
+	return name && Object.hasOwn(energyByMood, name) ? name : null;
+}
+
 export default function MoodCheckIn({
 	moodColours,
 	onMoodLogged,
@@ -24,18 +31,27 @@ export default function MoodCheckIn({
 	onMoodLogged: (result: LogFormat) => void | Promise<void>;
 }) {
 	const [draft] = useState(readCheckInDraft);
+	const [linkedMood] = useState(readWidgetMood);
+	const widgetMood =
+		draft?.selectedMood || draft?.mood || draft?.saveAfterSignIn
+			? null
+			: linkedMood;
 	const [restored, setRestored] = useState(Boolean(draft) && !isGuest);
-	const [entryDate] = useState(() => draft?.date ?? getLocalDate());
+	const [entryDate] = useState(() =>
+		widgetMood ? getLocalDate() : (draft?.date ?? getLocalDate())
+	);
 	const [draftStored, setDraftStored] = useState(true);
 	const [selectedMood, setSelectedMood] = useState<string | null>(
-		draft?.selectedMood ?? null
+		draft?.selectedMood ?? widgetMood
 	);
 	const [showMoodControls, setShowMoodControls] = useState(
-		draft?.showMoodControls ?? false
+		Boolean(widgetMood || draft?.showMoodControls)
 	);
 
 	const [mood, setMood] = useState(draft?.mood ?? '');
-	const [energy, setEnergy] = useState(draft?.energy ?? 3);
+	const [energy, setEnergy] = useState(
+		widgetMood ? energyByMood[widgetMood] : (draft?.energy ?? 3)
+	);
 	const [nudge, setNudge] = useState(draft?.nudge ?? '');
 	const [error, setError] = useState('');
 	const [status, setStatus] = useState('');
@@ -48,6 +64,18 @@ export default function MoodCheckIn({
 	const autoSaveStarted = useRef(false);
 
 	const isBusy = isLoading || isSaving;
+
+	useEffect(() => {
+		if (!linkedMood) return;
+		// Consume the fragment once, including when an existing draft takes priority.
+		const { pathname, search } = window.location;
+		window.history.replaceState(window.history.state, '', pathname + search);
+		if (widgetMood) {
+			document
+				.getElementById('mood-controls')
+				?.scrollIntoView({ block: 'center' });
+		}
+	}, [linkedMood, widgetMood]);
 
 	useEffect(() => {
 		if (isGuest || autoSaveStarted.current) return;

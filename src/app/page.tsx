@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import MoodCheckIn from './ui/MoodCheckIn';
 import YearInPixelsCard from './ui/YearInPixelsCard';
 import MonthPreview from './ui/MonthPreview';
@@ -171,6 +172,9 @@ function MoodTracker({ user }: { user: AccountUser | null }) {
 							<p className="account-name">{displayName}</p>
 							<p className="account-email">{user.email}</p>
 							<p className="account-provider">Signed in with Google</p>
+							<Link className="account-sign-out" href="/widget">
+								iPhone widget
+							</Link>
 							<button
 								type="button"
 								className="account-sign-out"
