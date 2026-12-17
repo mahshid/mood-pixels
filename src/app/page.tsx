@@ -173,7 +173,7 @@ function MoodTracker({ user }: { user: AccountUser | null }) {
 							<p className="account-email">{user.email}</p>
 							<p className="account-provider">Signed in with Google</p>
 							<Link className="account-sign-out" href="/widget">
-								iPhone widget
+								Home Screen widget
 							</Link>
 							<button
 								type="button"

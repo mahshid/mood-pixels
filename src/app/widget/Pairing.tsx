@@ -134,7 +134,7 @@ export default function Pairing({ email }: { email: string }) {
 		try {
 			await navigator.clipboard.writeText(code);
 			setMessage(
-				'Copied. In Scriptable, run Mood Pixels Direct and choose Paste pairing code.'
+				'Copied. Paste it in Mood Pixels on Android or Mood Pixels Direct in Scriptable on iPhone.'
 			);
 		} catch {
 			setMessage('Select the code and copy it manually.');
@@ -244,9 +244,9 @@ export default function Pairing({ email }: { email: string }) {
 				{busy ? 'Updating…' : message}
 			</p>
 			<p className="small">
-				One widget connection per account. Access lasts 90 days, even after
-				sign-out. The widget can only add today’s check-in. It can’t read, edit
-				or delete your entries.
+				Pairing a new phone replaces the previous connection. Access lasts 90
+				days, even after sign-out. The widget can only add today’s check-in. It
+				can’t read, edit or delete your entries.
 			</p>
 		</section>
 	);

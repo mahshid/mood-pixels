@@ -1,15 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { authClient } from '../lib/auth-client';
 import MoodFace from '../ui/MoodFace';
 
 import Pairing from './Pairing';
+import styles from './setup.module.css';
 
 export default function WidgetSetup() {
 	const { data: session, isPending, error } = authClient.useSession();
 	const [failed, setFailed] = useState(false);
+	const androidSteps = useRef<HTMLDetailsElement>(null);
+	const iosSteps = useRef<HTMLDetailsElement>(null);
+	useEffect(() => {
+		const platform = new URLSearchParams(window.location.search).get(
+			'platform'
+		);
+		const steps =
+			platform === 'android' || /Android/i.test(navigator.userAgent)
+				? androidSteps.current
+				: /iPhone|iPad|iPod/i.test(navigator.userAgent)
+					? iosSteps.current
+					: null;
+		if (steps) steps.open = true;
+	}, []);
 	async function signIn() {
 		try {
 			const result = await authClient.signIn.social({
@@ -40,36 +55,62 @@ export default function WidgetSetup() {
 				Tap a face to save today’s mood and its usual energy level. If you’ve
 				already checked in, your entry stays as it is.
 			</p>
-			<ol className="mb-5 list-decimal space-y-3 pl-5 text-sm leading-6">
-				<li>
-					On iOS 17 or later, update{' '}
+			<section className={styles.install} aria-label="Download the widget">
+				<div className={styles.downloads}>
 					<a
-						className="underline"
-						href="https://apps.apple.com/app/id1405459188"
-					>
-						Scriptable
-					</a>
-					.{' '}
-					<a
-						className="underline font-semibold"
 						href="/Mood-Pixels-Direct.scriptable"
-						download
+						download="Mood Pixels Direct.scriptable"
 					>
-						Download Mood Pixels Direct
-					</a>{' '}
-					and open the file in Scriptable.
-				</li>
-				<li>
-					Get a code below and copy it. Run <strong>Mood Pixels Direct</strong>{' '}
-					in Scriptable, choose <strong>Paste pairing code</strong> and paste
-					it.
-				</li>
-				<li>
-					Add a small or medium Scriptable widget to your Home Screen. Hold it,
-					choose <strong>Edit Widget</strong> and select{' '}
-					<strong>Mood Pixels Direct</strong>.
-				</li>
-			</ol>
+						<strong>↓ iPhone</strong>
+						<span>Scriptable · iOS 17+</span>
+					</a>
+					<a href="/MoodPixels.apk" download="MoodPixels.apk">
+						<strong>↓ Android</strong>
+						<span>APK · Android 8+</span>
+					</a>
+				</div>
+				<details ref={iosSteps}>
+					<summary>Set up on iPhone</summary>
+					<ol>
+						<li>
+							Install or update{' '}
+							<a href="https://apps.apple.com/app/id1405459188">Scriptable</a>.
+							Open the iPhone download in Scriptable.
+						</li>
+						<li>
+							Copy a code below, run <strong>Mood Pixels Direct</strong> and
+							choose <strong>Paste pairing code</strong>. If you’re updating a
+							connected widget, you can skip pairing.
+						</li>
+						<li>
+							Add a small or medium Scriptable widget. Hold it, choose{' '}
+							<strong>Edit Widget</strong> and select the updated script.
+						</li>
+					</ol>
+				</details>
+				<details ref={androidSteps}>
+					<summary>Set up on Android</summary>
+					<ol>
+						<li>
+							Download the Android APK above. Open it in Downloads and install{' '}
+							<strong>Mood Pixels</strong>.
+						</li>
+						<li>
+							Copy a pairing code below. Open Mood Pixels, paste the code and
+							tap <strong>Connect widget</strong>.
+						</li>
+						<li>
+							Tap <strong>Add to Home Screen</strong> or hold your Home Screen,
+							choose <strong>Widgets</strong> and drag Mood Pixels into place.
+						</li>
+					</ol>
+				</details>
+				<p className={styles.note}>
+					A green check marks the mood saved from this widget today. It’s
+					visible on your Home Screen. Changes made on the website won’t update
+					the check.
+				</p>
+			</section>
 			{isPending ? (
 				<p role="status">Checking your account…</p>
 			) : session ? (

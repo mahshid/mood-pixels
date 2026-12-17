@@ -1,0 +1,68 @@
+.install {
+	margin: 0 0 20px;
+	padding: 18px;
+	background: #fff;
+	border: 1px solid #e1e7da;
+	border-radius: 22px;
+}
+.downloads {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+.downloads a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	padding: 14px 5px;
+	border-radius: 14px;
+	color: #fff;
+	background: #415b37;
+	text-decoration: none;
+	text-align: center;
+	line-height: 1.35;
+}
+.downloads a:hover {
+	background: #344c2b;
+}
+.downloads strong {
+	font-size: 15px;
+}
+.downloads span {
+	font-size: 12px;
+	color: #edf5e8;
+}
+.install details {
+	padding: 14px 0 0;
+	font-size: 14px;
+}
+.install summary {
+	cursor: pointer;
+	padding: 4px 0;
+	color: #30462c;
+	font-weight: 600;
+}
+.install ol {
+	margin: 8px 0 8px 18px;
+	padding: 0;
+	list-style: decimal;
+	line-height: 1.6;
+}
+.install li + li {
+	margin-top: 7px;
+}
+.install li a {
+	text-decoration: underline;
+}
+.note {
+	color: #576353;
+	font-size: 13px;
+	margin: 14px 0 0;
+}
+@media (max-width: 360px) {
+	.downloads {
+		grid-template-columns: 1fr;
+	}
+}
